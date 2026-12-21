@@ -12,6 +12,13 @@ CricketStats is an interactive Indian Premier League (IPL) statistics and data-a
 - **Venue analysis:** most-used venues, team performance by venue and scoring summaries.
 - **CSV upload:** load the three supported IPL datasets from the home page.
 
+## 🚀 Live Demo
+
+- Try CricketStats online: "Open CricketStats Dashboard" (https://cricketstats-i2wt.onrender.com)
+
+- Explore IPL team performance, player statistics, match insights, season trends, and interactive cricket analytics.
+
+
 ## Technology stack
 
 - Python 3.11+
