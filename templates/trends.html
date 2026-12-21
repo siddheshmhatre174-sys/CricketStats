@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Trends Over Seasons - IPL Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-center mb-2">
+                <i class="fas fa-trending-up text-success me-3"></i>Trends Over Seasons
+            </h1>
+            <p class="lead text-center text-muted">Evolution of IPL statistics and performance metrics</p>
+        </div>
+    </div>
+
+    <!-- IPL Growth Chart -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-area me-2"></i>IPL Growth Over Seasons
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="trendsChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar fa-3x mb-3"></i>
+                    <h3>{{ data.matches_per_season.keys()|list|length }}</h3>
+                    <p class="mb-0">Seasons Analyzed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-trophy fa-3x mb-3"></i>
+                    <h3>{{ data.matches_per_season.values()|sum }}</h3>
+                    <p class="mb-0">Total Matches</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-3x mb-3"></i>
+                    <h3>{{ (data.matches_per_season.values()|sum / data.matches_per_season.keys()|list|length)|round(0)|int }}</h3>
+                    <p class="mb-0">Avg Matches/Season</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-3x mb-3"></i>
+                    <h3>{{ data.team_wins_per_season.values()|first|length if data.team_wins_per_season.values() else 0 }}</h3>
+                    <p class="mb-0">Teams per Season</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Matches per Season Table -->
+    <div class="row mb-5">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Season Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Season</th>
+                                    <th class="text-center">Matches</th>
+                                    {% if data.avg_runs_per_season %}
+                                    <th class="text-center">Avg Runs</th>
+                                    {% endif %}
+                                    {% if data.boundary_percentage_per_season %}
+                                    <th class="text-center">Boundary %</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for season in data.matches_per_season.keys()|list|sort %}
+                                <tr>
+                                    <td class="fw-bold">{{ season }}</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary">{{ data.matches_per_season[season] }}</span>
+                                    </td>
+                                    {% if data.avg_runs_per_season %}
+                                    <td class="text-center">
+                                        {% if season|string in data.avg_runs_per_season %}
+                                            {{ "%.1f"|format(data.avg_runs_per_season[season|string]) }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    {% endif %}
+                                    {% if data.boundary_percentage_per_season %}
+                                    <td class="text-center">
+                                        {% if season|string in data.boundary_percentage_per_season %}
+                                            <span class="badge bg-success">{{ "%.1f"|format(data.boundary_percentage_per_season[season|string]) }}%</span>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Performance Evolution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if data.avg_runs_per_season_players %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <h6>Average Player Performance</h6>
+                        </div>
+                        <div class="col-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center p-3">
+                                    <h5 class="text-primary">{{ "%.0f"|format(data.avg_runs_per_season_players.values()|sum / data.avg_runs_per_season_players.values()|length) }}</h5>
+                                    <p class="small mb-0">Avg Runs/Player</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center p-3">
+                                    <h5 class="text-success">{{ "%.1f"|format(data.avg_wickets_per_season.values()|sum / data.avg_wickets_per_season.values()|length) }}</h5>
+                                    <p class="small mb-0">Avg Wickets/Player</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center p-3">
+                                    <h5 class="text-info">{{ "%.1f"|format(data.avg_strike_rate_per_season.values()|sum / data.avg_strike_rate_per_season.values()|length) }}</h5>
+                                    <p class="small mb-0">Avg Strike Rate</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center p-3">
+                                    <h5 class="text-warning">{{ "%.1f"|format(data.avg_economy_per_season.values()|sum / data.avg_economy_per_season.values()|length) }}</h5>
+                                    <p class="small mb-0">Avg Economy</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                        <p>Player performance data not available</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Dominance Over Seasons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-crown me-2"></i>Team Dominance Over Seasons
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Season</th>
+                                    <th>Most Successful Team</th>
+                                    <th class="text-center">Wins</th>
+                                    <th>Runner-up</th>
+                                    <th class="text-center">Wins</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for season, teams in data.team_wins_per_season.items() %}
+                                {% set sorted_teams = teams.items()|list|sort(attribute=1, reverse=true) %}
+                                <tr>
+                                    <td class="fw-bold">{{ season }}</td>
+                                    <td>
+                                        <span class="badge bg-success">{{ sorted_teams[0][0] if sorted_teams else '-' }}</span>
+                                    </td>
+                                    <td class="text-center">{{ sorted_teams[0][1] if sorted_teams else '-' }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ sorted_teams[1][0] if sorted_teams|length > 1 else '-' }}</span>
+                                    </td>
+                                    <td class="text-center">{{ sorted_teams[1][1] if sorted_teams|length > 1 else '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Render Trends Chart
+const trendsData = JSON.parse({{ data.trends_chart|tojson }});
+if (trendsData && trendsData.data) {
+    Plotly.newPlot('trendsChart', trendsData.data, trendsData.layout, {responsive: true});
+}
+</script>
+{% endblock %}

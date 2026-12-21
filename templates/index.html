@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}IPL Data Analysis Platform - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100 py-5">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <span class="text-primary">IPL Data</span><br>
+                    Analysis Platform
+                </h1>
+                <p class="lead mb-4">
+                    Comprehensive analysis of Indian Premier League statistics with interactive visualizations, 
+                    team performance metrics, player insights, and venue analysis.
+                </p>
+                
+                {% if data_status.loaded %}
+                    <div class="alert alert-success mb-4">
+                        <i class="fas fa-check-circle me-2"></i>
+                        IPL data loaded successfully! Ready for comprehensive analysis.
+                    </div>
+                    <div class="d-flex gap-3 mb-4">
+                        <a href="{{ url_for('overview') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-chart-bar me-2"></i>Start Analysis
+                        </a>
+                        <button class="btn btn-outline-secondary btn-lg" data-bs-toggle="modal" data-bs-target="#dataModal">
+                            <i class="fas fa-database me-2"></i>Data Info
+                        </button>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        IPL data is being loaded... Please refresh if needed.
+                    </div>
+                    <div class="d-flex gap-3 mb-4">
+                        <button class="btn btn-outline-primary btn-lg" onclick="window.location.reload()">
+                            <i class="fas fa-refresh me-2"></i>Refresh Page
+                        </button>
+                        <button class="btn btn-secondary btn-lg" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                            <i class="fas fa-upload me-2"></i>Upload Different Data
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="feature-cards">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chart-line fa-3x mb-3"></i>
+                                    <h5>Overview</h5>
+                                    <p class="small">Key statistics and performance metrics</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 bg-success text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-users fa-3x mb-3"></i>
+                                    <h5>Team Analysis</h5>
+                                    <p class="small">Performance trends and comparisons</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 bg-info text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-user fa-3x mb-3"></i>
+                                    <h5>Player Stats</h5>
+                                    <p class="small">Career batting and bowling statistics</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-map-marker-alt fa-3x mb-3"></i>
+                                    <h5>Venue Analysis</h5>
+                                    <p class="small">Stadium performance and statistics</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-upload me-2"></i>Upload IPL Data Files
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('upload_files') }}" enctype="multipart/form-data">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <label for="matches_file" class="form-label">
+                                <i class="fas fa-trophy me-2"></i>Matches Data
+                            </label>
+                            <input type="file" class="form-control" id="matches_file" name="matches_file" accept=".csv" required>
+                            <div class="form-text">CSV file containing match information</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="players_file" class="form-label">
+                                <i class="fas fa-user-friends me-2"></i>Player Stats
+                            </label>
+                            <input type="file" class="form-control" id="players_file" name="players_file" accept=".csv" required>
+                            <div class="form-text">CSV file containing player statistics</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="deliveries_file" class="form-label">
+                                <i class="fas fa-baseball-ball me-2"></i>Deliveries Data
+                            </label>
+                            <input type="file" class="form-control" id="deliveries_file" name="deliveries_file" accept=".csv" required>
+                            <div class="form-text">CSV file containing ball-by-ball data</div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Expected File Formats:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li><strong>Matches:</strong> match_id, season, date, team1, team2, toss_winner, toss_decision, winner, result, venue</li>
+                            <li><strong>Players:</strong> player, season, batting_runs, batting_balls, strike_rate, bowling_wickets, bowling_runs, economy</li>
+                            <li><strong>Deliveries:</strong> match_id, season, inning, over, ball, batsman, bowler, runs_total, runs_batter, extras, wicket</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-end mt-4">
+                        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload me-2"></i>Upload Files
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Info Modal -->
+<div class="modal fade" id="dataModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-database me-2"></i>Data Information
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                {% if data_status.loaded %}
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-trophy fa-2x mb-2"></i>
+                                <h5>{{ data_status.matches_count }}</h5>
+                                <p class="small mb-0">Total Matches</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <h5>{{ data_status.players_count }}</h5>
+                                <p class="small mb-0">Player Records</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-baseball-ball fa-2x mb-2"></i>
+                                <h5>{{ data_status.deliveries_count }}</h5>
+                                <p class="small mb-0">Ball Records</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h5>No Data Loaded</h5>
+                    <p>Please upload IPL CSV files to view data information.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}Player Analysis - IPL Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-center mb-2">
+                <i class="fas fa-user text-info me-3"></i>Player Analysis
+            </h1>
+            <p class="lead text-center text-muted">Career statistics and performance comparisons</p>
+        </div>
+    </div>
+
+    <!-- Player Statistics Chart -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Top Batsmen - Runs vs Strike Rate
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="playerChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player Comparison -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-balance-scale me-2"></i>Player Comparison (Radar Chart)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Select Players to Compare (2-5 players)</label>
+                            <select class="form-select" id="playerSelect" multiple size="5">
+                                {% for player in data.all_players %}
+                                <option value="{{ player }}">{{ player }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Hold Ctrl/Cmd to select multiple players</div>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button class="btn btn-primary" id="comparePlayersBtn">
+                                <i class="fas fa-search me-2"></i>Compare Players
+                            </button>
+                        </div>
+                    </div>
+                    <div id="radarChart"></div>
+                    <div id="comparisonResults" class="d-none mt-4">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="comparisonTable">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Total Runs</th>
+                                        <th>Total Wickets</th>
+                                        <th>Avg Strike Rate</th>
+                                        <th>Avg Economy</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="comparisonTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Performers -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cricket-ball-base me-2"></i>Top Batsmen by Runs
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Runs</th>
+                                    <th>Balls</th>
+                                    <th>Strike Rate</th>
+                                    <th>Season</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for player in data.top_batsmen %}
+                                <tr>
+                                    <td><span class="badge bg-primary">{{ loop.index }}</span></td>
+                                    <td class="fw-bold">{{ player.player }}</td>
+                                    <td>{{ player.batting_runs }}</td>
+                                    <td>{{ player.batting_balls }}</td>
+                                    <td>
+                                        {% if player.strike_rate > 0 %}
+                                            <span class="badge bg-success">{{ "%.2f"|format(player.strike_rate) }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ player.season }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bowling-ball me-2"></i>Top Bowlers by Wickets
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Wickets</th>
+                                    <th>Runs</th>
+                                    <th>Economy</th>
+                                    <th>Season</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for player in data.top_bowlers %}
+                                <tr>
+                                    <td><span class="badge bg-success">{{ loop.index }}</span></td>
+                                    <td class="fw-bold">{{ player.player }}</td>
+                                    <td>{{ player.bowling_wickets }}</td>
+                                    <td>{{ player.bowling_runs }}</td>
+                                    <td>
+                                        {% if player.economy > 0 %}
+                                            <span class="badge bg-warning">{{ "%.2f"|format(player.economy) }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ player.season }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player Performance Trends -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trending-up me-2"></i>Player Performance Trends (Top Players)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="trendsAccordion">
+                        {% for player, trends in data.player_trends.items() %}
+                        {% if trends.seasons and trends.seasons|length > 1 %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="trendHeading{{ loop.index }}">
+                                <button class="accordion-button collapsed" type="button" 
+                                        data-bs-toggle="collapse" data-bs-target="#trendCollapse{{ loop.index }}">
+                                    <i class="fas fa-user me-2"></i>{{ player }}
+                                </button>
+                            </h2>
+                            <div id="trendCollapse{{ loop.index }}" class="accordion-collapse collapse" 
+                                 data-bs-parent="#trendsAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <h6>Batting Performance</h6>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Season</th>
+                                                            <th>Runs</th>
+                                                            <th>Strike Rate</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for i in range(trends.seasons|length) %}
+                                                        <tr>
+                                                            <td>{{ trends.seasons[i] }}</td>
+                                                            <td>{{ trends.batting_runs[i] }}</td>
+                                                            <td>
+                                                                {% if trends.strike_rate[i] > 0 %}
+                                                                    {{ "%.2f"|format(trends.strike_rate[i]) }}
+                                                                {% else %}
+                                                                    -
+                                                                {% endif %}
+                                                            </td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Bowling Performance</h6>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Season</th>
+                                                            <th>Wickets</th>
+                                                            <th>Economy</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for i in range(trends.seasons|length) %}
+                                                        <tr>
+                                                            <td>{{ trends.seasons[i] }}</td>
+                                                            <td>{{ trends.bowling_wickets[i] }}</td>
+                                                            <td>
+                                                                {% if trends.economy[i] > 0 %}
+                                                                    {{ "%.2f"|format(trends.economy[i]) }}
+                                                                {% else %}
+                                                                    -
+                                                                {% endif %}
+                                                            </td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Render Player Statistics Chart
+const playerData = JSON.parse({{ data.player_chart|tojson }});
+if (playerData && playerData.data) {
+    Plotly.newPlot('playerChart', playerData.data, playerData.layout, {responsive: true});
+}
+
+// Player Comparison
+document.getElementById('comparePlayersBtn').addEventListener('click', async function() {
+    const select = document.getElementById('playerSelect');
+    const selectedPlayers = Array.from(select.selectedOptions).map(option => option.value);
+    
+    if (selectedPlayers.length < 2 || selectedPlayers.length > 5) {
+        alert('Please select 2-5 players for comparison');
+        return;
+    }
+    
+    try {
+        const params = new URLSearchParams();
+        selectedPlayers.forEach(player => params.append('players[]', player));
+        
+        const response = await fetch(`/api/player_comparison?${params.toString()}`);
+        const data = await response.json();
+        
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
+        
+        // Render radar chart
+        if (data.radar_chart) {
+            const radarData = JSON.parse(data.radar_chart);
+            Plotly.newPlot('radarChart', radarData.data, radarData.layout, {responsive: true});
+        }
+        
+        // Update comparison table
+        const tableBody = document.getElementById('comparisonTableBody');
+        tableBody.innerHTML = '';
+        
+        for (const [player, stats] of Object.entries(data.comparison_data)) {
+            const row = tableBody.insertRow();
+            const values = [player, stats.runs, stats.wickets, stats.strike_rate, stats.economy];
+            values.forEach((value, index) => {
+                const cell = document.createElement('td');
+                cell.textContent = String(value);
+                if (index === 0) cell.className = 'fw-bold';
+                row.appendChild(cell);
+            });
+        }
+        
+        document.getElementById('comparisonResults').classList.remove('d-none');
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error fetching player comparison data');
+    }
+});
+</script>
+{% endblock %}

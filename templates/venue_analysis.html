@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Venue Analysis - IPL Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-center mb-2">
+                <i class="fas fa-map-marker-alt text-danger me-3"></i>Venue Analysis
+            </h1>
+            <p class="lead text-center text-muted">Stadium performance and match statistics</p>
+        </div>
+    </div>
+
+    <!-- Venue Statistics Chart -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Top Venues by Number of Matches
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="venueChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Venue Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-stadium fa-3x mb-3"></i>
+                    <h3>{{ data.matches_per_venue.keys()|length }}</h3>
+                    <p class="mb-0">Total Venues</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-trophy fa-3x mb-3"></i>
+                    <h3>{{ data.matches_per_venue.values()|max if data.matches_per_venue.values() else 0 }}</h3>
+                    <p class="mb-0">Most Matches</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-3x mb-3"></i>
+                    <h3>{{ (data.matches_per_venue.values()|sum / data.matches_per_venue.keys()|length)|round(0)|int if data.matches_per_venue.keys() else 0 }}</h3>
+                    <p class="mb-0">Avg Matches/Venue</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-home fa-3x mb-3"></i>
+                    <h3>{{ data.highest_scoring_venues.keys()|length if data.highest_scoring_venues else 0 }}</h3>
+                    <p class="mb-0">Analyzed for Runs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Venues and Highest Scoring -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>Most Popular Venues
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Venue</th>
+                                    <th class="text-center">Matches</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for venue, matches in data.matches_per_venue.items() %}
+                                {% if loop.index <= 10 %}
+                                <tr>
+                                    <td><span class="badge bg-primary">{{ loop.index }}</span></td>
+                                    <td class="fw-bold">{{ venue }}</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success">{{ matches }}</span>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-fire me-2"></i>Highest Scoring Venues
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if data.highest_scoring_venues %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Venue</th>
+                                    <th class="text-center">Avg Runs</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for venue, avg_runs in data.highest_scoring_venues.items() %}
+                                <tr>
+                                    <td><span class="badge bg-danger">{{ loop.index }}</span></td>
+                                    <td class="fw-bold">{{ venue }}</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-warning">{{ avg_runs }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                        <p>Scoring data not available</p>
+                        <p class="small">Requires deliveries data for analysis</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Performance by Venue -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>Team Performance by Venue (Top Venues)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="venueAccordion">
+                        {% for venue, teams in data.venue_team_performance.items() %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="venueHeading{{ loop.index }}">
+                                <button class="accordion-button collapsed" type="button" 
+                                        data-bs-toggle="collapse" data-bs-target="#venueCollapse{{ loop.index }}">
+                                    <i class="fas fa-stadium me-2"></i>{{ venue }}
+                                    <span class="badge bg-primary ms-2">{{ data.matches_per_venue.get(venue, 0) }} matches</span>
+                                </button>
+                            </h2>
+                            <div id="venueCollapse{{ loop.index }}" class="accordion-collapse collapse" 
+                                 data-bs-parent="#venueAccordion">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        {% for team, stats in teams.items() %}
+                                        {% if stats.matches > 2 %}
+                                        <div class="col-md-6 col-lg-4">
+                                            <div class="card">
+                                                <div class="card-body p-3">
+                                                    <h6 class="card-title mb-2">{{ team }}</h6>
+                                                    <div class="d-flex justify-content-between mb-1">
+                                                        <span class="small">Win Rate:</span>
+                                                        <span class="fw-bold text-success">{{ stats.win_rate }}%</span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between mb-1">
+                                                        <span class="small">Matches:</span>
+                                                        <span>{{ stats.matches }}</span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between">
+                                                        <span class="small">Wins:</span>
+                                                        <span class="text-primary">{{ stats.wins }}</span>
+                                                    </div>
+                                                    
+                                                    <div class="progress mt-2" style="height: 6px;">
+                                                        <div class="progress-bar bg-success" 
+                                                             style="width: {{ stats.win_rate }}%">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Render Venue Chart
+const venueData = JSON.parse({{ data.venue_chart|tojson }});
+if (venueData && venueData.data) {
+    Plotly.newPlot('venueChart', venueData.data, venueData.layout, {responsive: true});
+}
+</script>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Match Insights - IPL Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-center mb-2">
+                <i class="fas fa-bullseye text-warning me-3"></i>Match Insights
+            </h1>
+            <p class="lead text-center text-muted">Toss impact analysis and match statistics</p>
+        </div>
+    </div>
+
+    <!-- Toss Impact Analysis -->
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Toss Decision Impact on Match Outcome
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="tossChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-coins me-2"></i>Toss Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for decision, stats in data.toss_match_correlation.items() %}
+                        <div class="col-12">
+                            <div class="card bg-{{ 'success' if decision == 'bat' else 'info' }}">
+                                <div class="card-body text-center text-white">
+                                    <h4>{{ stats.win_percentage }}%</h4>
+                                    <p class="mb-1 fw-bold text-capitalize">{{ decision }}</p>
+                                    <p class="mb-0 small">{{ stats.toss_wins }}/{{ stats.total_matches }} matches</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div class="text-center">
+                                <h5 class="text-primary">{{ data.toss_decisions.get('bat', 0) }}</h5>
+                                <p class="small mb-0">Bat First</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center">
+                                <h5 class="text-success">{{ data.toss_decisions.get('field', 0) }}</h5>
+                                <p class="small mb-0">Field First</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Distribution -->
+    <div class="row mb-5">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Match Results Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for result, count in data.results_distribution.items() %}
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">{{ result.title() }}</span>
+                                <span class="badge bg-primary fs-6">{{ count }}</span>
+                            </div>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar bg-{{ 'primary' if result == 'normal' else 'warning' }}" 
+                                     style="width: {{ (count / data.results_distribution.values()|sum * 100)|round(1) }}%">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Key Insights
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="alert alert-primary">
+                                <i class="fas fa-lightbulb me-2"></i>
+                                <strong>Toss Impact:</strong>
+                                {% set bat_win = data.toss_match_correlation.get('bat', {}).get('win_percentage', 0) %}
+                                {% set field_win = data.toss_match_correlation.get('field', {}).get('win_percentage', 0) %}
+                                {% if bat_win > field_win %}
+                                    Teams choosing to bat first have a higher win rate ({{ bat_win }}%) compared to fielding first ({{ field_win }}%).
+                                {% else %}
+                                    Teams choosing to field first have a higher win rate ({{ field_win }}%) compared to batting first ({{ bat_win }}%).
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <i class="fas fa-trophy me-2"></i>
+                                <strong>Match Completion:</strong>
+                                {{ ((data.results_distribution.get('normal', 0) / data.results_distribution.values()|sum) * 100)|round(1) }}% 
+                                of matches were completed normally without weather interruptions.
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="alert alert-success">
+                                <i class="fas fa-chart-line me-2"></i>
+                                <strong>Decision Preference:</strong>
+                                {% if data.toss_decisions.get('bat', 0) > data.toss_decisions.get('field', 0) %}
+                                    Teams prefer to bat first more often ({{ data.toss_decisions.get('bat', 0) }} vs {{ data.toss_decisions.get('field', 0) }}).
+                                {% else %}
+                                    Teams prefer to field first more often ({{ data.toss_decisions.get('field', 0) }} vs {{ data.toss_decisions.get('bat', 0) }}).
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Venue-wise Toss Analysis -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-map-marker-alt me-2"></i>Venue-wise Toss Decision Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Venue</th>
+                                    <th class="text-center">Bat First</th>
+                                    <th class="text-center">Field First</th>
+                                    <th class="text-center">Total Matches</th>
+                                    <th class="text-center">Preference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for venue, decisions in data.venue_toss_analysis.items() %}
+                                {% if (decisions.get('bat', 0) + decisions.get('field', 0)) > 5 %}
+                                <tr>
+                                    <td class="fw-bold">{{ venue }}</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary">{{ decisions.get('bat', 0) }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success">{{ decisions.get('field', 0) }}</span>
+                                    </td>
+                                    <td class="text-center">{{ decisions.get('bat', 0) + decisions.get('field', 0) }}</td>
+                                    <td class="text-center">
+                                        {% if decisions.get('bat', 0) > decisions.get('field', 0) %}
+                                            <span class="badge bg-primary">Bat First</span>
+                                        {% elif decisions.get('field', 0) > decisions.get('bat', 0) %}
+                                            <span class="badge bg-success">Field First</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Equal</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Render Toss Impact Chart
+const tossData = JSON.parse({{ data.toss_chart|tojson }});
+if (tossData && tossData.data) {
+    Plotly.newPlot('tossChart', tossData.data, tossData.layout, {responsive: true});
+}
+</script>
+{% endblock %}

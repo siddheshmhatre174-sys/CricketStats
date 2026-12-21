@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Overview - IPL Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-center mb-2">
+                <i class="fas fa-chart-line text-primary me-3"></i>IPL Overview
+            </h1>
+            <p class="lead text-center text-muted">Key statistics and performance metrics</p>
+        </div>
+    </div>
+
+    <!-- Key Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-trophy fa-3x mb-3"></i>
+                    <h2>{{ data.total_matches }}</h2>
+                    <p class="mb-0">Total Matches</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar fa-3x mb-3"></i>
+                    <h2>{{ data.total_seasons }}</h2>
+                    <p class="mb-0">Seasons</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-3x mb-3"></i>
+                    <h2>{{ data.total_teams }}</h2>
+                    <p class="mb-0">Teams</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-map-marker-alt fa-3x mb-3"></i>
+                    <h2>{{ data.total_venues }}</h2>
+                    <p class="mb-0">Venues</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Team Win Percentages
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="winPercentageChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-coins me-2"></i>Toss Decisions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for decision, count in data.toss_decisions.items() %}
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold text-capitalize">{{ decision }}</span>
+                                <span class="badge bg-primary fs-6">{{ count }}</span>
+                            </div>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar" 
+                                     style="width: {{ (count / data.toss_decisions.values()|sum * 100)|round(1) }}%">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seasons Chart -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trending-up me-2"></i>Matches per Season
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="seasonChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Performers -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cricket-ball-base me-2"></i>Top Run Scorers
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if data.top_run_scorers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Runs</th>
+                                    <th>Season</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for player in data.top_run_scorers[:10] %}
+                                <tr>
+                                    <td><span class="badge bg-primary">{{ loop.index }}</span></td>
+                                    <td class="fw-bold">{{ player.player }}</td>
+                                    <td>{{ player.batting_runs }}</td>
+                                    <td>{{ player.season }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                        <p>No player data available</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bowling-ball me-2"></i>Top Wicket Takers
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if data.top_wicket_takers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Wickets</th>
+                                    <th>Season</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for player in data.top_wicket_takers[:10] %}
+                                <tr>
+                                    <td><span class="badge bg-success">{{ loop.index }}</span></td>
+                                    <td class="fw-bold">{{ player.player }}</td>
+                                    <td>{{ player.bowling_wickets }}</td>
+                                    <td>{{ player.season }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                        <p>No player data available</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Render Win Percentage Chart
+const winPercentageData = JSON.parse({{ data.win_percentage_chart|tojson }});
+if (winPercentageData && winPercentageData.data) {
+    Plotly.newPlot('winPercentageChart', winPercentageData.data, winPercentageData.layout, {responsive: true});
+}
+
+// Render Season Chart
+const seasonData = JSON.parse({{ data.season_chart|tojson }});
+if (seasonData && seasonData.data) {
+    Plotly.newPlot('seasonChart', seasonData.data, seasonData.layout, {responsive: true});
+}
+</script>
+{% endblock %}
