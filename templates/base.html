@@ -83,79 +83,52 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Footer -->
     <!-- CricketStats Footer -->
     <footer class="cricket-footer">
         <div class="container">
             <div class="row g-4">
-
-                <!-- About CricketStats -->
-                <div class="col-lg-3 col-md-6">
-                    <h5>
-                        <i class="fas fa-cricket-ball-base me-2"></i>
-                        About CricketStats
-                    </h5>
-                    <p>
-                        CricketStats is an IPL analytics platform
-                        that helps cricket fans explore team and
-                        player performances through interactive
-                        statistics and visualizations.
+                <div class="col-lg-4 col-md-6">
+                    <a class="footer-brand" href="{{ url_for('index') }}">
+                        <i class="fas fa-cricket-ball-base me-2"></i>CricketStats
+                    </a>
+                    <p class="footer-description mt-3">
+                        Explore Indian Premier League statistics, team performances,
+                        player records and match insights through interactive
+                        data visualizations.
                     </p>
                 </div>
 
-                <!-- Key Features -->
-                <div class="col-lg-3 col-md-6">
-                    <h5>Key Features</h5>
-                    <ul>
-                        <li>Team Performance Analysis</li>
-                        <li>Player Statistics</li>
-                        <li>Match Analysis</li>
-                        <li>Season-wise Comparison</li>
-                        <li>Venue Analysis</li>
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="footer-heading">Explore the Platform</h5>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('overview') }}">Overview</a></li>
+                        <li><a href="{{ url_for('team_analysis') }}">Team Analysis</a></li>
+                        <li><a href="{{ url_for('player_analysis') }}">Player Statistics</a></li>
+                        <li><a href="{{ url_for('match_insights') }}">Match Insights</a></li>
+                        <li><a href="{{ url_for('trends') }}">Season Trends</a></li>
+                        <li><a href="{{ url_for('venue_analysis') }}">Venue Analysis</a></li>
                     </ul>
                 </div>
 
-                <!-- What You Can Explore -->
-                <div class="col-lg-3 col-md-6">
-                    <h5>What You Can Explore</h5>
-                    <ul>
-                        <li>Team wins and performance trends</li>
-                        <li>Top batsmen and bowlers</li>
-                        <li>Match results and statistics</li>
-                        <li>IPL season insights</li>
-                        <li>Venue-based match records</li>
-                    </ul>
-                </div>
-
-                <!-- About Developer -->
-                <div class="col-lg-3 col-md-6">
-                    <h5>About the Developer</h5>
-                    <p>
-                        Developed by Siddhesh Mhatre
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="footer-heading">About the Developer</h5>
+                    <p class="footer-description mb-3">
+                        CricketStats is developed by <strong>Siddhesh Mhatre</strong>.
                     </p>
-
-                    <p class="mb-2">
+                    <p class="footer-contact">
                         <i class="fab fa-github me-2"></i>
                         <a href="https://github.com/siddheshmhatre174-sys"
-                           target="_blank" rel="noopener noreferrer">
-                            GitHub Profile
-                        </a>
+                           target="_blank" rel="noopener noreferrer">GitHub Profile</a>
                     </p>
-
-                    <p>
+                    <p class="footer-contact">
                         <i class="fas fa-envelope me-2"></i>
-                        <a href="mailto:siddhesh@gmail.com">
-                            siddhesh@gmail.com
-                        </a>
+                        <a href="mailto:siddhesh@gmail.com">siddhesh@gmail.com</a>
                     </p>
                 </div>
-
             </div>
 
             <div class="footer-bottom">
-                <p>
-                    © 2026 CricketStats. All rights reserved.
-                </p>
+                <p>© 2026 CricketStats. All rights reserved.</p>
             </div>
         </div>
     </footer>
