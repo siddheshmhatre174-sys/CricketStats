@@ -143,11 +143,13 @@
     font-weight: 700;
 }
 
-.application-info-card p {
-    color: #64748b;
+.application-info-card p,
+.application-info-card .card-text {
+    color: #475569 !important;
     font-size: 0.9rem;
     line-height: 1.7;
 }
+
 
 .application-info-card li {
     color: #64748b;
