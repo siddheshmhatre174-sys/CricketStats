@@ -91,6 +91,104 @@
     </div>
 </div>
 
+
+<!-- About the CricketStats Application -->
+<section class="application-section py-5" id="application-information">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">GET TO KNOW THE PLATFORM</span>
+            <h2 class="section-title fw-bold mt-2">Explore CricketStats</h2>
+            <p class="section-subtitle mx-auto">
+                Everything you need to explore IPL performances, compare records
+                and understand the game through data.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- About the Application -->
+            <div class="col-md-6 col-xl-3">
+                <article class="card application-info-card h-100">
+                    <div class="card-body p-4">
+                        <div class="info-icon info-icon-blue">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <h5 class="fw-bold mt-3">About CricketStats</h5>
+                        <p class="text-muted mb-0">
+                            CricketStats brings Indian Premier League data together
+                            in one place, helping users understand team and player
+                            performances through statistics and visualizations.
+                        </p>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Application Features -->
+            <div class="col-md-6 col-xl-3">
+                <article class="card application-info-card h-100">
+                    <div class="card-body p-4">
+                        <div class="info-icon info-icon-green">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h5 class="fw-bold mt-3">Key Features</h5>
+                        <ul class="info-list mb-0">
+                            <li>Team performance analysis</li>
+                            <li>Player batting and bowling statistics</li>
+                            <li>Match insights and trends</li>
+                            <li>Season-wise comparisons</li>
+                            <li>Venue analysis</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+
+            <!-- What Users Can Explore -->
+            <div class="col-md-6 col-xl-3">
+                <article class="card application-info-card h-100">
+                    <div class="card-body p-4">
+                        <div class="info-icon info-icon-cyan">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h5 class="fw-bold mt-3">What You Can Explore</h5>
+                        <ul class="info-list mb-0">
+                            <li>Team wins and performance trends</li>
+                            <li>Top batting and bowling performances</li>
+                            <li>Match results and statistics</li>
+                            <li>IPL season insights</li>
+                            <li>Venue-based match records</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Getting Started -->
+            <div class="col-md-6 col-xl-3">
+                <article class="card application-info-card h-100">
+                    <div class="card-body p-4">
+                        <div class="info-icon info-icon-orange">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <h5 class="fw-bold mt-3">Get Started</h5>
+                        <p class="text-muted">
+                            Open the analysis dashboard to browse the available
+                            IPL statistics and interactive visualizations.
+                        </p>
+                        {% if data_status.loaded %}
+                        <a href="{{ url_for('overview') }}" class="btn btn-primary btn-sm mt-1">
+                            <i class="fas fa-chart-bar me-2"></i>Explore Dashboard
+                        </a>
+                        {% else %}
+                        <button type="button" class="btn btn-outline-primary btn-sm mt-1"
+                                data-bs-toggle="modal" data-bs-target="#uploadModal">
+                            <i class="fas fa-upload me-2"></i>Upload IPL Data
+                        </button>
+                        {% endif %}
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- Upload Modal -->
 <div class="modal fade" id="uploadModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
