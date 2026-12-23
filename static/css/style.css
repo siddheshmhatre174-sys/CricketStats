@@ -2,19 +2,28 @@
 
 /* Use Bootstrap variables for consistency with dark theme */
 :root {
-  --ipl-primary: #1e40af;
-  --ipl-secondary: #059669;
-  --ipl-accent: #dc2626;
-  --ipl-warning: #d97706;
-  --hero-gradient: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-info) 100%);
+    --ipl-primary: #2563eb;
+    --ipl-secondary: #059669;
+    --ipl-accent: #dc2626;
+    --ipl-warning: #d97706;
+
+    --hero-gradient: linear-gradient(
+        135deg,
+        #f8fafc 0%,
+        #eef2f7 100%
+    );
 }
 
-/* Hero Section */
+/* Home Page Hero Background */
 .hero-section {
-  background: var(--hero-gradient);
-  color: white;
-  position: relative;
-  overflow: hidden;
+    background: var(--hero-gradient);
+    color: #1e293b;
+    position: relative;
+    overflow: hidden;
+}
+/* Hero Section */
+.hero-section .lead {
+    color: #475569;
 }
 
 .hero-section::before {
